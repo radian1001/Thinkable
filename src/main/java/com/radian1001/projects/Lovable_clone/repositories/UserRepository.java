@@ -1,0 +1,9 @@
+package com.radian1001.projects.Lovable_clone.repositories;
+
+import com.radian1001.projects.Lovable_clone.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface UserRepository extends JpaRepository<User,Long> {
+}
