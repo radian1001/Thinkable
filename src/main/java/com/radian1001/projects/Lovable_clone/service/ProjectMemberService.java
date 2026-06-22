@@ -12,6 +12,7 @@ import java.util.List;
  * TODO:
  * Add an implementation that enforces invitation, role update, and removal permissions.
  */
+
 public interface ProjectMemberService {
     /**
      * Returns the members of the given project visible to the acting user.

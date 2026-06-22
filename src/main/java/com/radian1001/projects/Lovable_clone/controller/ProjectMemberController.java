@@ -3,6 +3,7 @@ package com.radian1001.projects.Lovable_clone.controller;
 import com.radian1001.projects.Lovable_clone.dto.member.InviteMemberRequest;
 import com.radian1001.projects.Lovable_clone.dto.member.MemberResponse;
 import com.radian1001.projects.Lovable_clone.dto.member.UpdateMemberRequest;
+import com.radian1001.projects.Lovable_clone.repositories.ProjectMemberRepository;
 import com.radian1001.projects.Lovable_clone.service.ProjectMemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,13 +21,10 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/projects/{projectId}/member")
+@RequiredArgsConstructor
 public class ProjectMemberController {
     // Service used to list, invite, update, and remove members from a project.
     private final ProjectMemberService projectMemberService;
-
-    public ProjectMemberController(ProjectMemberService projectMemberService) {
-        this.projectMemberService = projectMemberService;
-    }
 
     /**
      * Returns all members assigned to one project.

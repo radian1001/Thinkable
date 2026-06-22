@@ -1,5 +1,6 @@
 package com.radian1001.projects.Lovable_clone.entity;
 
+import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -16,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@Embeddable
 public class ProjectMemberId {
     // Stores the owning project id so one membership can be tied to a single project.
     Long projectId;
