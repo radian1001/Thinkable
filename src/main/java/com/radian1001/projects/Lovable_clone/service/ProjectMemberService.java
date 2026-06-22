@@ -32,5 +32,5 @@ public interface ProjectMemberService {
      /**
       * Removes a member from the given project.
       */
-     MemberResponse deleteProjectMember(Long projectId, Long memberId, Long userId);
+     void deleteProjectMember(Long projectId, Long memberId, Long userId);
 }

@@ -25,6 +25,7 @@ public class ProjectServiceImpl implements ProjectService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final ProjectMapper projectMapper;
+    private final com.radian1001.projects.Lovable_clone.repositories.ProjectMemberRepository projectMemberRepository;
 
     @Override
     public List<ProjectSummaryRecord> getAllProject(Long userId) {
@@ -48,6 +49,18 @@ public class ProjectServiceImpl implements ProjectService {
                 .owner(user)
                 .build();
         project=projectRepository.save(project);
+
+        // Approach 2: Automatically add the owner to the ProjectMember table!
+        com.radian1001.projects.Lovable_clone.entity.ProjectMember ownerMembership = com.radian1001.projects.Lovable_clone.entity.ProjectMember.builder()
+                .id(new com.radian1001.projects.Lovable_clone.entity.ProjectMemberId(project.getId(), user.getId()))
+                .project(project)
+                .user(user)
+                .projectRole(com.radian1001.projects.Lovable_clone.enums.ProjectRole.EDITOR) // Assuming EDITOR is the highest role for now
+                .invitedAt(null) // Not invited, they created it!
+                .acceptedAt(Instant.now()) // Immediately active
+                .build();
+        projectMemberRepository.save(ownerMembership);
+
         return projectMapper.toProjectResponse(project);
     }
 
