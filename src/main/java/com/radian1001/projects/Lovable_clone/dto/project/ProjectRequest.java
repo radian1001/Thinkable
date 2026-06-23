@@ -1,5 +1,7 @@
 package com.radian1001.projects.Lovable_clone.dto.project;
 
+import jakarta.validation.constraints.NotBlank;
+
 /**
  * Request payload used to create or update a project.
  *
@@ -9,5 +11,5 @@ package com.radian1001.projects.Lovable_clone.dto.project;
  * Extend this payload if project visibility or description becomes editable from the client.
  */
 public record ProjectRequest(
-        String name
+        @NotBlank String name
 ) { }

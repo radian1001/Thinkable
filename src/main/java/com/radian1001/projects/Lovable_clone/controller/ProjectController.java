@@ -4,6 +4,7 @@ import com.radian1001.projects.Lovable_clone.dto.project.ProjectRequest;
 import com.radian1001.projects.Lovable_clone.dto.project.ProjectResponse;
 import com.radian1001.projects.Lovable_clone.dto.project.ProjectSummaryRecord;
 import com.radian1001.projects.Lovable_clone.service.ProjectService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -86,7 +87,7 @@ public class ProjectController {
      * Add request validation and replace the placeholder user id with the authenticated one.
      */
     @PostMapping
-    public ResponseEntity<ProjectResponse>createProject(@RequestBody ProjectRequest request){
+    public ResponseEntity<ProjectResponse>createProject(@RequestBody @Valid ProjectRequest request){
         Long userId=1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(projectService.createProject(userId,request));
     }
@@ -98,7 +99,7 @@ public class ProjectController {
      * Replace the placeholder user id with the authenticated one and validate edit permissions.
      */
     @PatchMapping("/{id}")
-    public ResponseEntity<ProjectResponse> updateProject(@RequestBody ProjectRequest projectRequest,@PathVariable Long id) {
+    public ResponseEntity<ProjectResponse> updateProject(@RequestBody @Valid ProjectRequest projectRequest,@PathVariable Long id) {
         Long userId = 1L;
         return ResponseEntity.ok(projectService.updateProject(id,projectRequest,userId));
     }

@@ -7,20 +7,19 @@ import com.radian1001.projects.Lovable_clone.entity.Project;
 import com.radian1001.projects.Lovable_clone.entity.ProjectMember;
 import com.radian1001.projects.Lovable_clone.entity.ProjectMemberId;
 import com.radian1001.projects.Lovable_clone.entity.User;
-import com.radian1001.projects.Lovable_clone.enums.ProjectRole;
+import com.radian1001.projects.Lovable_clone.error.ResourceNotFoundException;
 import com.radian1001.projects.Lovable_clone.mapper.ProjectMemberMapper;
 import com.radian1001.projects.Lovable_clone.repositories.ProjectMemberRepository;
 import com.radian1001.projects.Lovable_clone.repositories.ProjectRepository;
 import com.radian1001.projects.Lovable_clone.repositories.UserRepository;
 import com.radian1001.projects.Lovable_clone.service.ProjectMemberService;
-import com.radian1001.projects.Lovable_clone.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+// ...existing code...
 
 @Service
 @RequiredArgsConstructor
@@ -118,6 +117,10 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
 
     public Project getProjectIfUserHasAccess(Long projectId, Long userId) {
         return projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(projectId, userId)
-                .orElseThrow(() -> new RuntimeException("User does not have access to this project"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Project not found for id: " + projectId, // exception message
+                        "Project",
+                        projectId.toString()
+                ));
     }
 }

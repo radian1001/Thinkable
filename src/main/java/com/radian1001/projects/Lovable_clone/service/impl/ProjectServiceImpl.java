@@ -6,6 +6,7 @@ import com.radian1001.projects.Lovable_clone.dto.project.ProjectResponse;
 import com.radian1001.projects.Lovable_clone.dto.project.ProjectSummaryRecord;
 import com.radian1001.projects.Lovable_clone.entity.Project;
 import com.radian1001.projects.Lovable_clone.entity.User;
+import com.radian1001.projects.Lovable_clone.error.ResourceNotFoundException;
 import com.radian1001.projects.Lovable_clone.mapper.ProjectMapper;
 import com.radian1001.projects.Lovable_clone.repositories.ProjectRepository;
 import com.radian1001.projects.Lovable_clone.repositories.UserRepository;
@@ -36,37 +37,41 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectResponse getProjectById(Long id, Long userId) {
-        Project project=projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(id,userId).orElseThrow();
+        Project project=getProjectIfUserHasAccess(id,userId);
         return projectMapper.toProjectResponse(project);
 
     }
 
     @Override
     public ProjectResponse createProject(Long userId, ProjectRequest request) {
-        User user= userRepository.findById(userId).orElseThrow();
+        User user= userRepository.findById(userId).orElseThrow(()->new ResourceNotFoundException(
+                "User not found for id: " + userId, // exception message
+                "User",
+                userId.toString()
+        ));
         Project project=Project.builder()
                 .name(request.name())
                 .owner(user)
                 .build();
         project=projectRepository.save(project);
 
-        // Approach 2: Automatically add the owner to the ProjectMember table!
-        com.radian1001.projects.Lovable_clone.entity.ProjectMember ownerMembership = com.radian1001.projects.Lovable_clone.entity.ProjectMember.builder()
-                .id(new com.radian1001.projects.Lovable_clone.entity.ProjectMemberId(project.getId(), user.getId()))
-                .project(project)
-                .user(user)
-                .projectRole(com.radian1001.projects.Lovable_clone.enums.ProjectRole.EDITOR) // Assuming EDITOR is the highest role for now
-                .invitedAt(null) // Not invited, they created it!
-                .acceptedAt(Instant.now()) // Immediately active
-                .build();
-        projectMemberRepository.save(ownerMembership);
+//        // Approach 2: Automatically add the owner to the ProjectMember table!
+//        com.radian1001.projects.Lovable_clone.entity.ProjectMember ownerMembership = com.radian1001.projects.Lovable_clone.entity.ProjectMember.builder()
+//                .id(new com.radian1001.projects.Lovable_clone.entity.ProjectMemberId(project.getId(), user.getId()))
+//                .project(project)
+//                .user(user)
+//                .projectRole(com.radian1001.projects.Lovable_clone.enums.ProjectRole.EDITOR) // Assuming EDITOR is the highest role for now
+//                .invitedAt(null) // Not invited, they created it!
+//                .acceptedAt(Instant.now()) // Immediately active
+//                .build();
+//        projectMemberRepository.save(ownerMembership);
 
         return projectMapper.toProjectResponse(project);
     }
 
     @Override
     public ProjectResponse updateProject(Long id, ProjectRequest projectRequest, Long userId) {
-        Project project=projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(id,userId).orElseThrow();
+        Project project=getProjectIfUserHasAccess(id,userId);
         if(projectRequest.name()!=null){
             project.setName(projectRequest.name());
         }
@@ -75,12 +80,21 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public void deleteProject(Long id, Long userId) {
-        Project project=projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(id,userId).orElseThrow();
+        Project project=getProjectIfUserHasAccess(id,userId);
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
     }
 
     private ProfileResponse ownerProfile(Long userId) {
         return null;
+    }
+
+    public Project getProjectIfUserHasAccess(Long projectId, Long userId) {
+        return projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(projectId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Project not found for id: " + projectId, // exception message
+                        "Project",
+                        projectId.toString()
+                ));
     }
 }

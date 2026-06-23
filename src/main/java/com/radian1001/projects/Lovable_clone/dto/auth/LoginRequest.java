@@ -1,5 +1,10 @@
 package com.radian1001.projects.Lovable_clone.dto.auth;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 /**
  * Request payload used to authenticate an existing user.
  *
@@ -10,7 +15,7 @@ package com.radian1001.projects.Lovable_clone.dto.auth;
  * Add bean validation annotations when request validation is introduced.
  */
 public record LoginRequest(
-        String email,
-        String password
+        @Email @NotBlank String email,
+       @Size(min=4) String password
 ) {
 }

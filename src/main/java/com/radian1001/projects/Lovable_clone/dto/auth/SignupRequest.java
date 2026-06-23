@@ -1,5 +1,9 @@
 package com.radian1001.projects.Lovable_clone.dto.auth;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 /**
  * Request payload used to create a new user account.
  *
@@ -11,8 +15,8 @@ package com.radian1001.projects.Lovable_clone.dto.auth;
  * Add bean validation and password-strength checks once validation is wired in.
  */
 public record SignupRequest(
-        String email,
-        String name,
-        String password
+       @Email @NotBlank String email,
+       @Size(min=1,max=30) String name,
+       @Size(min=4) String password
 ) {
 }

@@ -5,6 +5,7 @@ import com.radian1001.projects.Lovable_clone.dto.member.MemberResponse;
 import com.radian1001.projects.Lovable_clone.dto.member.UpdateMemberRequest;
 import com.radian1001.projects.Lovable_clone.repositories.ProjectMemberRepository;
 import com.radian1001.projects.Lovable_clone.service.ProjectMemberService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +42,7 @@ public class ProjectMemberController {
     @PostMapping
     public ResponseEntity<MemberResponse>inviteMember(
             @PathVariable Long projectId,
-            @RequestBody InviteMemberRequest inviteMemberRequest
+            @RequestBody  @Valid InviteMemberRequest inviteMemberRequest
     ){
         Long userId=1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(projectMemberService.inviteMember(projectId,inviteMemberRequest,userId));
@@ -55,7 +56,7 @@ public class ProjectMemberController {
     public ResponseEntity<MemberResponse> updateMemberRole(
             @PathVariable Long memberId,
             @PathVariable Long projectId,
-            @RequestBody UpdateMemberRequest updateMemberRequest
+            @RequestBody @Valid UpdateMemberRequest updateMemberRequest
     ){
         Long userId=1L;
         return ResponseEntity.ok(projectMemberService.updateMemberRequest(memberId,projectId,updateMemberRequest,userId));

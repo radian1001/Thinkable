@@ -1,6 +1,10 @@
 package com.radian1001.projects.Lovable_clone.dto.member;
 
 import com.radian1001.projects.Lovable_clone.enums.ProjectRole;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.NoArgsConstructor;
 
 /**
  * Request payload used to invite a new member into a project.
@@ -12,7 +16,7 @@ import com.radian1001.projects.Lovable_clone.enums.ProjectRole;
  * Add invitation message or expiry support if member onboarding becomes richer.
  */
 public record InviteMemberRequest(
-        String email,
-        ProjectRole projectRole
+       @Email @NotBlank String email,
+       @NotNull ProjectRole projectRole
 ) {
 }
