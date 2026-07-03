@@ -5,7 +5,10 @@ import com.radian1001.projects.Lovable_clone.dto.project.ProjectRequest;
 import com.radian1001.projects.Lovable_clone.dto.project.ProjectResponse;
 import com.radian1001.projects.Lovable_clone.dto.project.ProjectSummaryRecord;
 import com.radian1001.projects.Lovable_clone.entity.Project;
+import com.radian1001.projects.Lovable_clone.entity.ProjectMember;
+import com.radian1001.projects.Lovable_clone.entity.ProjectMemberId;
 import com.radian1001.projects.Lovable_clone.entity.User;
+import com.radian1001.projects.Lovable_clone.enums.ProjectRole;
 import com.radian1001.projects.Lovable_clone.error.ResourceNotFoundException;
 import com.radian1001.projects.Lovable_clone.mapper.ProjectMapper;
 import com.radian1001.projects.Lovable_clone.repositories.ProjectRepository;
@@ -44,6 +47,8 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectResponse createProject(Long userId, ProjectRequest request) {
+
+       // we will be using spring security for this as well
         User user= userRepository.findById(userId).orElseThrow(()->new ResourceNotFoundException(
                 "User not found for id: " + userId, // exception message
                 "User",
@@ -51,9 +56,22 @@ public class ProjectServiceImpl implements ProjectService {
         ));
         Project project=Project.builder()
                 .name(request.name())
-                .owner(user)
+                .isPublic(false)
                 .build();
         project=projectRepository.save(project);
+
+        //for the owner we will be creating the projectMemberRecord
+        ProjectMemberId projectMemberId= new ProjectMemberId(project.getId(),userId);
+        ProjectMember projectMember= ProjectMember.builder()
+                .id(projectMemberId)
+                .project(project)
+                .user(user)
+                .projectRole(ProjectRole.OWNER)
+                .invitedAt(Instant.now())
+                .acceptedAt(Instant.now())
+                .build();
+
+        projectMemberRepository.save(projectMember);
 
 //        // Approach 2: Automatically add the owner to the ProjectMember table!
 //        com.radian1001.projects.Lovable_clone.entity.ProjectMember ownerMembership = com.radian1001.projects.Lovable_clone.entity.ProjectMember.builder()
@@ -90,7 +108,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     public Project getProjectIfUserHasAccess(Long projectId, Long userId) {
-        return projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(projectId, userId)
+        return projectRepository.findByIdAndDeletedAtIsNull(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Project not found for id: " + projectId, // exception message
                         "Project",

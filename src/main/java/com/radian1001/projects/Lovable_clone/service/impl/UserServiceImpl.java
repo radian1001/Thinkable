@@ -12,8 +12,7 @@ public class UserServiceImpl implements UserService {
         return new ProfileResponse(
                 userId,
                 "User " + userId,
-                "user" + userId + "@example.com",
-                "https://api.dicebear.com/7.x/initials/svg?seed=User" + userId
+                "user" + userId
         );
     }
 }

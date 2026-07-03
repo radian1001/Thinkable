@@ -21,7 +21,12 @@ import java.time.Instant;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "projects")
+@Table(name = "projects",
+        indexes = {
+          @Index(name="idx_projects_updated_at_desc",columnList = "updated_at DESC,deleted_at"),
+                @Index(name="idx_projects_deleted_at",columnList = "deleted_at")
+        }
+)
 public class Project {
 
     // Unique identifier for the project
@@ -34,12 +39,12 @@ public class Project {
     @Column(nullable = false)  // Name is required for every project
     String name;
 
-    // Owner of the project
-    // Relationship: Many Projects -> One User
-    // Defines who created / owns this project
-    @ManyToOne
-    @JoinColumn(name = "owner_id", nullable = false)  // Foreign key to User table, not null (every project must have an owner)
-    User owner;
+//    // Owner of the project
+//    // Relationship: Many Projects -> One User
+//    // Defines who created / owns this project
+//    @ManyToOne
+//    @JoinColumn(name = "owner_id", nullable = false)  // Foreign key to User table, not null (every project must have an owner)
+//    User owner;
 
     // Visibility flag
     // true  -> public project (anyone can view)

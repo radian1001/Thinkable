@@ -26,7 +26,7 @@ import java.util.Optional;
 @Repository
 public interface ProjectRepository extends JpaRepository<Project,Long> {
 
-    @Query("SELECT p FROM Project p WHERE p.deletedAt IS NULL AND p.owner.id = :userId ORDER BY p.updatedAt DESC")
+    @Query("SELECT p FROM Project p WHERE p.deletedAt IS NULL ORDER BY p.updatedAt DESC")
     List<Project> findByAccessibleByUserId(@Param("userId") Long userId);
 
     /**
@@ -37,10 +37,10 @@ public interface ProjectRepository extends JpaRepository<Project,Long> {
      * - To match nested property `owner.id` use `OwnerId` in the method name.
      * - Return Optional to express potential absence.
      */
-    Optional<Project> findByIdAndOwnerId(Long id, Long ownerId);
+    Optional<Project> findById(Long id, Long ownerId);
 
     /**
      * Convenience: same as above but only returns a project that is not soft-deleted.
      */
-    Optional<Project> findByIdAndOwnerIdAndDeletedAtIsNull(Long id, Long ownerId);
+    Optional<Project> findByIdAndDeletedAtIsNull(Long id, Long ownerId);
 }

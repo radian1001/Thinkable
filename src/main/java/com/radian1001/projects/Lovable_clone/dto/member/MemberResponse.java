@@ -9,8 +9,7 @@ import java.time.Instant;
  *
  * @param id unique member or user id used to identify the membership entry
  * @param name display name shown in the members list
- * @param avatarUrl optional avatar shown beside the member in the UI
- * @param email email address used to identify the member
+ * @param username unique username used to identify the member
  * @param projectRole role that controls the member's permissions inside the project
  * @param invitedAt timestamp used to show when the membership was created or invited
  *
@@ -20,8 +19,7 @@ import java.time.Instant;
 public record MemberResponse(
         Long id,
         String name,
-        String avatarUrl,
-        String email,
+        String username,
         ProjectRole projectRole,
         Instant invitedAt
 ) {

@@ -53,7 +53,7 @@ public class ProjectFile {
     // User who created/uploaded the file
     // Establishes: Many files -> One user (creator)
     // Useful for audit logs and ownership tracking
-    User createdBY;
+    User createdBy;
 
     // User who last updated the file
     // Helps track who made the latest change

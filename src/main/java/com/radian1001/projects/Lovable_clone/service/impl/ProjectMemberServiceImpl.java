@@ -36,29 +36,23 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
         // 1. Validate user access and fetch the project
         Project project = getProjectIfUserHasAccess(projectId, userId);
 
-        List<MemberResponse> allMembers = new ArrayList<>();
-
-        // 2. The project owner is implicitly a member, so add them first
-        allMembers.add(projectMemberMapper.toProjectMemberResponseFromOwner(project.getOwner()));
-
-        // 3. Fetch the rest of the members from DB, map them, and add directly to our list
-        projectMemberRepository.findByIdProjectId(projectId).stream()
+        // 2. Fetch the rest of the members from DB, map them, and add directly to our list
+       return  projectMemberRepository.findByIdProjectId(project.getId()).stream()
                 .map(projectMemberMapper::toMemberResponseFromProjectMember)
-                .forEach(allMembers::add); // This avoids creating a temporary list in memory!
-
-        return allMembers;
+                .toList(); // This avoids creating a temporary list in memory!
     }
 
     @Override
     public MemberResponse inviteMember(Long projectId, InviteMemberRequest inviteMemberRequest, Long userId) {
         //only project owner can invite new members to the project so we need to check if the userId is the owner of the projectId and then we can invite new member to the project and return the member response.
         Project project= getProjectIfUserHasAccess(projectId, userId);
-        if(!project.getOwner().getId().equals(userId)){
-            throw new RuntimeException("Only project owner can invite new members to the project");
-        }
+        //we will be adding the auth method with spring security
+//        if(!project.getOwner().getId().equals(userId)){
+//            throw new RuntimeException("Only project owner can invite new members to the project");
+//        }
 
-        User invitee= userRepository.findByEmail(inviteMemberRequest.email())
-                .orElseThrow(() -> new RuntimeException("User with email " + inviteMemberRequest.email() + " not found"));
+        User invitee= userRepository.findByUsername(inviteMemberRequest.username())
+                .orElseThrow(() -> new RuntimeException("User with username " + inviteMemberRequest.username() + " not found"));
 
         if(!invitee.getId().equals(userId)){
             throw new RuntimeException("Project owner cannot invite themselves to the project");
@@ -66,7 +60,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
         ProjectMemberId projectMemberId= new ProjectMemberId(projectId, invitee.getId());
 
         if(projectMemberRepository.existsById(projectMemberId)){
-            throw new RuntimeException("User with email " + inviteMemberRequest.email() + " is already a member of the project");
+            throw new RuntimeException("User with username " + inviteMemberRequest.username() + " is already a member of the project");
         }
 
         ProjectMember projectMember= ProjectMember.builder()
@@ -86,9 +80,10 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     public MemberResponse updateMemberRequest(Long memberId, Long projectId, UpdateMemberRequest updateMemberRequest, Long userId) {
         //only user who is the owner of the project can update the member role of the project so we need to check if the userId is the owner of the projectId and then we can update the member role of the project and return the member response.
         Project project = getProjectIfUserHasAccess(projectId, userId);
-        if (!project.getOwner().getId().equals(userId)) {
-            throw new RuntimeException("Only project owner can update member role of the project");
-        }
+        //we will be adding the auth method with spring security
+//        if (!project.getOwner().getId().equals(userId)) {
+//            throw new RuntimeException("Only project owner can update member role of the project");
+//        }
 
         //now checking if the memberId is a member of the projectId and then we can update the member role of the project and return the member response.
         ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
@@ -104,9 +99,10 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     public void deleteProjectMember(Long projectId, Long memberId, Long userId) {
         //checking if the userId is the owner of the projectId and then we can delete the member from the project and return the member response.
         Project project = getProjectIfUserHasAccess(projectId, userId);
-        if (!project.getOwner().getId().equals(userId)) {
-            throw new RuntimeException("Only project owner can delete member from the project");
-        }
+        //we will be adding the auth method with spring security
+//        if (!project.getOwner().getId().equals(userId)) {
+//            throw new RuntimeException("Only project owner can delete member from the project");
+//        }
         ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
         ProjectMember projectMember = projectMemberRepository.findById(projectMemberId)
                 .orElseThrow(() -> new RuntimeException("Member with id " + memberId + " is not a member of the project with id " + projectId));
@@ -116,7 +112,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     }
 
     public Project getProjectIfUserHasAccess(Long projectId, Long userId) {
-        return projectRepository.findByIdAndOwnerIdAndDeletedAtIsNull(projectId, userId)
+        return projectRepository.findByIdAndDeletedAtIsNull(projectId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Project not found for id: " + projectId, // exception message
                         "Project",

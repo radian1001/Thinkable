@@ -13,16 +13,15 @@ import java.util.List;
 public interface ProjectMemberMapper {
     // An owner is a user, but MemberResponse needs projectRole and invitedAt.
     // We map projectRole to EDITOR for the owner, and ignore invitedAt.
-    @org.mapstruct.Mapping(target = "projectRole", constant = "EDITOR")
-    @org.mapstruct.Mapping(target = "invitedAt", ignore = true)
-    MemberResponse toProjectMemberResponseFromOwner(User owner);
+//    @org.mapstruct.Mapping(target = "projectRole", constant = "EDITOR")
+//    @org.mapstruct.Mapping(target = "invitedAt", ignore = true)
+//    MemberResponse toProjectMemberResponseFromOwner(User owner);
 
     // A ProjectMember has a nested User object. We tell MapStruct to extract
-    // the user details (id, name, avatarUrl, email) from the nested 'user' field.
+    // the user details (id, name, avatarUrl, username) from the nested 'user' field.
     @org.mapstruct.Mapping(source = "user.id", target = "id")
     @org.mapstruct.Mapping(source = "user.name", target = "name")
-    @org.mapstruct.Mapping(source = "user.email", target = "email")
-    @org.mapstruct.Mapping(source = "user.avatarUrl", target = "avatarUrl")
+    @org.mapstruct.Mapping(source = "user.username", target = "username")
     MemberResponse toMemberResponseFromProjectMember(ProjectMember projectMember);
 }
 

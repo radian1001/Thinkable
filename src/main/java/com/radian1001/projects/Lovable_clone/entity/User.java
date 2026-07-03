@@ -30,16 +30,14 @@ public class User {
 
     private String name;
 
-    // User email (should be unique across the system)
+    // User username (should be unique across the system)
     @Column(nullable = false, unique = true)
-    private String email;
+    private String username;
 
     // Encrypted password (never store plain text passwords)
     @Column(nullable = false)
     private String password;
 
-    // Profile image URL (optional)
-    private String avatarUrl;
 
     // Timestamp when the user was created
     @CreationTimestamp

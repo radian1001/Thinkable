@@ -52,7 +52,7 @@ public class AuthController {
      * Called by the signup flow on {@code POST /api/auth/signup}.
      *
      * TODO:
-     * Add request validation and explicit duplicate-email handling.
+     * Add request validation and explicit duplicate-username handling.
      */
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signup(SignupRequest request){

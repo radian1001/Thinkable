@@ -1,10 +1,8 @@
 package com.radian1001.projects.Lovable_clone.entity;
 
 import com.radian1001.projects.Lovable_clone.enums.ProjectRole;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
+import jakarta.annotation.Nullable;
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -81,24 +79,24 @@ public class ProjectMember {
     @MapsId("projectId")
     Project project;
 
-    // -------------------------------------------------------------------------
-    // Relationship: ProjectMember → User (@ManyToOne)
-    // -------------------------------------------------------------------------
-    // Relationship type: Many-to-One (from ProjectMember's perspective)
-    //   - ONE user can have MANY ProjectMember rows (member of many projects)
-    //   - ONE ProjectMember row belongs to EXACTLY ONE user
-    //     (a membership record cannot belong to two users at once)
-    //
-    // Why @ManyToOne (not @ManyToMany)?
-    //   - Same reasoning as above. ProjectMember is the junction entity.
-    //   - The Many-to-Many between Project and User is RESOLVED through
-    //     this entity using two @ManyToOne relationships.
-    //
-    // Why @MapsId("userId") instead of @JoinColumn?
-    //   - Same reasoning as above. @EmbeddedId already has a 'userId' field.
-    //   - @MapsId("userId") reuses that field as the FK to the User table.
-    //   - No duplicate column — user_id appears only ONCE in the table,
-    //     serving both as part of the PK and as the FK to the User table.
+//     -------------------------------------------------------------------------
+//     Relationship: ProjectMember → User (@ManyToOne)
+//     -------------------------------------------------------------------------
+//     Relationship type: Many-to-One (from ProjectMember's perspective)
+//       - ONE user can have MANY ProjectMember rows (member of many projects)
+//       - ONE ProjectMember row belongs to EXACTLY ONE user
+//         (a membership record cannot belong to two users at once)
+//
+//     Why @ManyToOne (not @ManyToMany)?
+//       - Same reasoning as above. ProjectMember is the junction entity.
+//       - The Many-to-Many between Project and User is RESOLVED through
+//         this entity using two @ManyToOne relationships.
+//
+//     Why @MapsId("userId") instead of @JoinColumn?
+//       - Same reasoning as above. @EmbeddedId already has a 'userId' field.
+//       - @MapsId("userId") reuses that field as the FK to the User table.
+//       - No duplicate column — user_id appears only ONCE in the table,
+//         serving both as part of the PK and as the FK to the User table.
     @ManyToOne
     @MapsId("userId")
     User user;
@@ -108,6 +106,8 @@ public class ProjectMember {
     // Helps in authorization (who can edit/delete/manage)
     // NOTE: This is one of the key reasons we use a junction entity instead
     // of @ManyToMany — this field cannot be stored in a simple join table.
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     ProjectRole projectRole;
 
     // Timestamp when user was invited to the project
